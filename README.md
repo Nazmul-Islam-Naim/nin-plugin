@@ -50,6 +50,14 @@ After a build with a web UI, the agent opens the app in a real browser through t
 /nin-plugin:manual-test 003
 ```
 
+Write automated tests for a built spec (backend, frontend, mobile) with the `test-writer` subagent. It plans first (`docs/specs/test-plans/NNN-slug.md`), edits only test files and reports `BUG` / `CONTRACT-CHANGE` instead of touching app code. It also runs inside `build-spec` before `manual-test`:
+
+```
+/nin-plugin:write-tests 003
+```
+
+Hooks (`hooks/hooks.json`): `git commit` is blocked if the project's lint/test fails (skip once with `NIN_SKIP_PRECOMMIT=1`); writing or committing `.env`, keys and credentials is blocked (`.env.example` is allowed); a session in a project with `docs/specs` starts with its SDLC phase and next step.
+
 `report-study` and `prd-to-requirements` read DOCX/PPTX/XLSX/HTML/PDF through the bundled MarkItDown MCP (converts to Markdown, fewer tokens). Needs Python 3.10+; if the MCP is not connected, the skill installs it (`python -m pip install markitdown-mcp "markitdown[all]"`) and asks you to reconnect from `/mcp`, reading with the Read tool meanwhile.
 
 For a stack of assigned GitHub issues, talk them through one at a time while background agents build each one in its own git worktree, review it and open a PR (`Closes #N`, no Claude attribution). Needs `gh` logged in; worktree cleanup after merge is manual:

@@ -43,7 +43,7 @@ Agents: `frontend-builder`, `backend-builder`, `mobile-builder`.
    ```
 
    Without "ok", the spec stays unbuilt. Agents never approve their own work.
-7. **Manual test.** If the frontend was built, invoke `manual-test` for this spec. Then set the spec's `status: built` and add a `built` note to its MAP row. If a project sheet exists (`docs/specs/project-sheet.txt`, else `docs/specs/prd-tracking-sheet.txt`), follow `sheet-format` and update the `Requirements` row whose `Spec` equals this MAP id to `Status: Built`, then add one `Changelog` row (`Built: <title>`). Skip this if no sheet file exists, mismatches are still open, or approval was not given.
+7. **Automated tests, then manual test.** Run `/write-tests` logic: invoke `test-strategy`, launch `test-writer`, and carry its `BUG` / `BLOCKED` items to the final report; tests must pass before the spec is marked built. If the frontend was built, then invoke `manual-test` for this spec. Then set the spec's `status: built` and add a `built` note to its MAP row. If a project sheet exists (`docs/specs/project-sheet.txt`, else `docs/specs/prd-tracking-sheet.txt`), follow `sheet-format` and update the `Requirements` row whose `Spec` equals this MAP id to `Status: Built`, then add one `Changelog` row (`Built: <title>`). Skip this if no sheet file exists, mismatches are still open, or approval was not given.
 
 ## Re-sync (backend or contract changed later)
 
