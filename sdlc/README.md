@@ -1,131 +1,131 @@
-# SDLC with nin-plugin
+# nin-plugin দিয়ে SDLC
 
-How to take a project from idea to production and keep it healthy, using the plugin's skills, commands, subagents and hooks. Replies come in Bangla script; this guide is in English.
+একটা প্রজেক্ট idea থেকে production পর্যন্ত নিয়ে যাওয়া এবং তারপর সুস্থ রাখার গাইড। এতে plugin-এর skill, command, subagent ও hook কোন ধাপে কীভাবে ব্যবহার হবে তা বলা আছে।
 
-## The flow
+## Flow
 
 ```mermaid
 flowchart LR
-    A["1. Analysis &<br/>Feasibility"] --> B["2. System<br/>Design"]
-    B --> C["3. Development"]
-    C --> D["4. Testing<br/>& QA"]
-    D --> E["5. Deployment"]
-    E --> F["6. Maintenance"]
+    A["১. Analysis ও<br/>Feasibility"] --> B["২. System<br/>Design"]
+    B --> C["৩. Development"]
+    C --> D["৪. Testing<br/>ও QA"]
+    D --> E["৫. Deployment"]
+    E --> F["৬. Maintenance"]
     F -. "bug / change request" .-> A
     F -. "S1/S2 hotfix" .-> D
-    D -. "BUG found" .-> C
-    E -. "failed smoke check: rollback" .-> C
+    D -. "BUG পাওয়া গেলে" .-> C
+    E -. "smoke check ব্যর্থ: rollback" .-> C
 ```
 
-Each arrow forward ends in a **human gate**: the plugin shows a short card and waits for your "ok". Agents never approve their own work, and nothing is tagged, pushed or deployed without asking.
+প্রতিটা এগিয়ে যাওয়ার শেষে **মানুষের gate** আছে। plugin একটা ছোট card দেখায় এবং আপনার "ok" পর্যন্ত অপেক্ষা করে। Agent নিজের কাজ নিজে approve করে না। আপনাকে না জিজ্ঞেস করে কিছু tag, push বা deploy হয় না।
 
-| Gate | Between | You approve |
+| Gate | কোন দুই ধাপের মাঝে | আপনি যা approve করেন |
 |---|---|---|
-| Go / no-go | Analysis → Design | the feasibility recommendation |
-| Spec ok | inside Analysis | the written instruction and spec |
+| Go / no-go | Analysis → Design | feasibility-র সুপারিশ |
+| Spec ok | Analysis-এর ভেতরে | লেখা instruction ও spec |
 | Design ok | Design → Development | `docs/design/architecture.md` |
-| Build ok | Development → Testing | the `build-spec` result card |
-| Release ok | Testing → Deployment | the go/no-go card, then each environment |
+| Build ok | Development → Testing | `build-spec`-এর ফলাফল card |
+| Release ok | Testing → Deployment | go/no-go card, তারপর প্রতিটা environment আলাদাভাবে |
 
-## Phase guide
+## ধাপ অনুযায়ী গাইড
 
-### 1. Analysis and Feasibility
-Decide *whether and what* to build.
+### ১. Analysis ও Feasibility
+*কী বানানো হবে এবং বানানো ঠিক হবে কিনা* তা ঠিক করার ধাপ।
 
-| Use | For |
+| যা ব্যবহার করবেন | কীসের জন্য |
 |---|---|
-| `/nin-plugin:feasibility` (`feasibility-study`) | technical, cost, schedule, operational and risk check; go / no-go |
-| `prd-to-requirements` | split a client PRD/BRD into tracked requirements |
-| `requirement-to-spec` | turn one requirement into an instruction file and a spec |
-| `data-dictionary` | entities, fields, relationships (source for migrations and models) |
-| `conversation`, `report-study` | discuss an idea; read a report into a workplan |
+| `/nin-plugin:feasibility` (`feasibility-study`) | technical, cost, schedule, operational ও risk যাচাই, তারপর go / no-go |
+| `prd-to-requirements` | ক্লায়েন্টের PRD/BRD ভেঙে requirement-এর তালিকা |
+| `requirement-to-spec` | একটা requirement থেকে instruction file ও spec |
+| `data-dictionary` | entity, field, relationship (migration ও model-এর উৎস) |
+| `conversation`, `report-study` | idea নিয়ে আলোচনা; রিপোর্ট পড়ে workplan |
 
-Output: `docs/analysis/`, `docs/specs/instructions/`, `docs/specs/specs/`, `docs/specs/MAP.md`.
+Output: `docs/analysis/`, `docs/specs/instructions/`, `docs/specs/specs/`, `docs/specs/MAP.md`।
 
-### 2. System Design
-Decide *how the parts fit together*, once, before building.
+### ২. System Design
+Build শুরুর আগে একবার ঠিক করা হয় *অংশগুলো কীভাবে একসাথে কাজ করবে*।
 
-| Use | For |
+| যা ব্যবহার করবেন | কীসের জন্য |
 |---|---|
-| `/nin-plugin:system-design` (`system-design`) | architecture diagram, ER diagram, API outline, non-functional needs, deployment topology |
-| `decision-record` | keep the reason for costly-to-reverse decisions |
-| `business-design`, `site-patterns`, `design-tokens`, `ui-design-guidelines` | UI direction, page list, tokens |
-| `backend-architecture`, `mobile-architecture` | layered structure rules |
+| `/nin-plugin:system-design` (`system-design`) | architecture diagram, ER diagram, API outline, non-functional দরকার, deployment topology |
+| `decision-record` | ফেরানো কঠিন সিদ্ধান্তের কারণ লিখে রাখা |
+| `business-design`, `site-patterns`, `design-tokens`, `ui-design-guidelines` | UI-র দিক, পেজের তালিকা, token |
+| `backend-architecture`, `mobile-architecture` | layered structure-এর নিয়ম |
 
-Output: `docs/design/architecture.md`, `docs/decisions/NNNN-*.md`. The API contract is written next, by `parallel-build`.
+Output: `docs/design/architecture.md`, `docs/decisions/NNNN-*.md`। API contract পরে `parallel-build` লেখে।
 
-### 3. Development
-Build every layer at the same time against one contract.
+### ৩. Development
+একটা contract ধরে সব layer একসাথে build হয়।
 
-| Use | For |
+| যা ব্যবহার করবেন | কীসের জন্য |
 |---|---|
-| `/nin-plugin:build-spec` (`parallel-build`) | contract first, then `frontend-builder`, `backend-builder`, `mobile-builder` in parallel, verify, approval gate |
-| `/nin-plugin:design`, `/nin-plugin:laravel-backend`, `/nin-plugin:fastapi-backend`, `/nin-plugin:react-native-app`, `/nin-plugin:flutter-app` | build one layer or feature alone |
-| `/nin-plugin:sync-contract` | re-sync clients after the contract changes |
-| `/nin-plugin:issue-queue` | several GitHub issues, one background agent each, each ending in a reviewed PR |
-| `*-structure`, `*-ui`, `component-build`, `auth-and-access`, `mock-data-layer`, `data-dense-ui`, `responsive-design`, `visual-polish`, `performance-optimization` | the layer skills the builders call |
-| `/nin-plugin:code-review` | review code, findings to a Sheet or markdown |
+| `/nin-plugin:build-spec` (`parallel-build`) | আগে contract, তারপর `frontend-builder`, `backend-builder`, `mobile-builder` একসাথে, যাচাই, approval gate |
+| `/nin-plugin:design`, `/nin-plugin:laravel-backend`, `/nin-plugin:fastapi-backend`, `/nin-plugin:react-native-app`, `/nin-plugin:flutter-app` | একটা layer বা feature আলাদাভাবে build |
+| `/nin-plugin:sync-contract` | contract বদলালে client-গুলো আবার মেলানো |
+| `/nin-plugin:issue-queue` | কয়েকটা GitHub issue, প্রতিটার জন্য একটা background agent, শেষে reviewed PR |
+| `*-structure`, `*-ui`, `component-build`, `auth-and-access`, `mock-data-layer`, `data-dense-ui`, `responsive-design`, `visual-polish`, `performance-optimization` | builder-দের ডাকা layer skill |
+| `/nin-plugin:code-review` | কোড review, ফলাফল Sheet বা markdown-এ |
 
-Output: code, `docs/specs/contracts/NNN-*.md`.
+Output: কোড, `docs/specs/contracts/NNN-*.md`।
 
-### 4. Testing and QA
+### ৪. Testing ও QA
 
-| Use | For |
+| যা ব্যবহার করবেন | কীসের জন্য |
 |---|---|
-| `/nin-plugin:write-tests` (`test-strategy`, `test-writer`, `backend-testing`, `frontend-testing`, `mobile-testing`) | test plan, then automated tests mapped to the acceptance criteria |
-| `/nin-plugin:manual-test` | walk the acceptance criteria in a real browser (Playwright), fix, report |
-| `human-ai-audit` | check AI vs human authorship of a document or codebase |
+| `/nin-plugin:write-tests` (`test-strategy`, `test-writer`, `backend-testing`, `frontend-testing`, `mobile-testing`) | test plan, তারপর acceptance criteria অনুযায়ী automated test |
+| `/nin-plugin:manual-test` | সত্যিকারের browser-এ (Playwright) acceptance criteria হেঁটে দেখা, ঠিক করা, রিপোর্ট |
+| `human-ai-audit` | ডকুমেন্ট বা কোডবেস কতটা AI-লেখা আর কতটা মানুষের লেখা |
 
-Output: `docs/specs/test-plans/`, `docs/specs/test-reports/`.
+Output: `docs/specs/test-plans/`, `docs/specs/test-reports/`।
 
-### 5. Deployment
+### ৫. Deployment
 
-| Use | For |
+| যা ব্যবহার করবেন | কীসের জন্য |
 |---|---|
-| `/nin-plugin:ci-cd` (`ci-cd-setup`) | GitHub Actions: CI per layer, approval-gated deploy |
+| `/nin-plugin:ci-cd` (`ci-cd-setup`) | GitHub Actions: layer অনুযায়ী CI, approval দিয়ে আটকানো deploy |
 | `/nin-plugin:release` (`release-checklist`) | go/no-go gate, version, release notes, rollback plan |
-| `deploy-and-rollback` (after the release ok) | backup, deploy backend first, smoke check, rollback if it fails |
+| `deploy-and-rollback` (release ok-র পরে) | backup, আগে backend deploy, smoke check, ব্যর্থ হলে rollback |
 
-Output: `docs/releases/vX.Y.Z.md`, `.github/workflows/`.
+Output: `docs/releases/vX.Y.Z.md`, `.github/workflows/`।
 
-### 6. Maintenance
+### ৬. Maintenance
 
-| Use | For |
+| যা ব্যবহার করবেন | কীসের জন্য |
 |---|---|
 | `/nin-plugin:triage` (`bug-triage`) | reproduce, severity S1-S4, root cause, issue |
-| `/nin-plugin:hotfix` | branch from the live tag, failing test first, minimal fix, patch release |
-| `/nin-plugin:post-mortem` | blameless report; actions go back into tests, specs and CI |
-| `/nin-plugin:update-deps` (`dependency-update`) | audit and update dependencies in small steps |
-| a change request | back to `requirement-to-spec` (phase 1) |
+| `/nin-plugin:hotfix` | live tag থেকে branch, আগে failing test, minimal fix, patch release |
+| `/nin-plugin:post-mortem` | দোষারোপহীন রিপোর্ট; action গুলো test, spec ও CI-তে ফিরে যায় |
+| `/nin-plugin:update-deps` (`dependency-update`) | ছোট ছোট ধাপে dependency audit ও update |
+| change request | আবার `requirement-to-spec` (ধাপ ১) |
 
-Output: `docs/issues/`, `docs/incidents/`.
+Output: `docs/issues/`, `docs/incidents/`।
 
-## Hooks (always on)
+## Hook (সবসময় চালু)
 
-| Hook | What it does |
+| Hook | কী করে |
 |---|---|
-| SessionStart `sdlc-phase` | in a project with `docs/`, says which phase you are in and the next step |
-| SessionStart language rule | every reply in Bangla script |
-| PreToolUse `pre-commit-check` | blocks `git commit` if lint/tests fail (skip once: `NIN_SKIP_PRECOMMIT=1`) |
-| PreToolUse `secret-guard` | blocks writing or committing `.env`, keys and credentials (`.env.example` is fine) |
-| UserPromptSubmit `conversation-hook` | routes questions to the `conversation` skill |
+| SessionStart `sdlc-phase` | `docs/` থাকা প্রজেক্টে বলে আপনি কোন ধাপে আছেন এবং পরের কাজ কী |
+| SessionStart ভাষার নিয়ম | সব উত্তর বাংলা অক্ষরে |
+| PreToolUse `pre-commit-check` | lint/test fail করলে `git commit` আটকায় (একবার এড়াতে: `NIN_SKIP_PRECOMMIT=1`) |
+| PreToolUse `secret-guard` | `.env`, key ও credentials লেখা বা commit আটকায় (`.env.example` চলে) |
+| UserPromptSubmit `conversation-hook` | প্রশ্ন হলে `conversation` skill-এ পাঠায় |
 
-## Subagents
+## Subagent
 
-| Agent | Phase | Edits only |
+| Agent | ধাপ | কোথায় edit করে |
 |---|---|---|
-| `frontend-builder` | 3 | the web app directory |
-| `backend-builder` | 3 | the API directory |
-| `mobile-builder` | 3 | the mobile app directory |
-| `test-writer` | 4 | test files |
+| `frontend-builder` | ৩ | web app ডিরেক্টরি |
+| `backend-builder` | ৩ | API ডিরেক্টরি |
+| `mobile-builder` | ৩ | mobile app ডিরেক্টরি |
+| `test-writer` | ৪ | শুধু test ফাইল |
 
-## Typical runs
+## সাধারণ ক্রম
 
-**New project**
+**নতুন প্রজেক্ট**
 ```
 /nin-plugin:feasibility an online shop for handmade bags
-/nin-plugin:project-sheet            # optional: one Google Sheet to track the project
-(requirement-to-spec for each requirement)
+/nin-plugin:project-sheet            # ঐচ্ছিক: প্রজেক্ট ট্র্যাক করার একটা Google Sheet
+(প্রতিটা requirement-এর জন্য requirement-to-spec)
 /nin-plugin:system-design
 /nin-plugin:build-spec 001
 /nin-plugin:write-tests 001
@@ -134,23 +134,23 @@ Output: `docs/issues/`, `docs/incidents/`.
 /nin-plugin:release 1.0.0
 ```
 
-**Bug in production**
+**Production-এ bug**
 ```
 /nin-plugin:triage checkout returns 500 for guests
-/nin-plugin:hotfix 42                # S1/S2
-/nin-plugin:post-mortem checkout-500 # after S1 or a rollback
+/nin-plugin:hotfix 42                # S1/S2 হলে
+/nin-plugin:post-mortem checkout-500 # S1 বা rollback-এর পরে
 ```
 
-**New feature in a live product**
+**চালু প্রোডাক্টে নতুন feature**
 ```
-requirement-to-spec  ->  /nin-plugin:system-design (if the architecture changes)
+requirement-to-spec  ->  /nin-plugin:system-design (architecture বদলালে)
 /nin-plugin:build-spec 007  ->  /nin-plugin:write-tests 007  ->  /nin-plugin:release 1.3.0
 ```
 
-## Rules of thumb
+## মনে রাখার নিয়ম
 
-- Start at the phase you are really in. Small change with a spec? Go straight to build. Unsure? Run any phase's command; it reads what exists in `docs/` and picks up from there.
-- One source of truth per fact: requirements in the spec, data in the data dictionary, endpoints in the contract, architecture in `docs/design/`, reasons in `docs/decisions/`.
-- Fix at the root cause, not the symptom; every fixed bug gets a test.
-- Production is touched only after a release ok and a rollback plan. When in doubt, roll back first and debug on staging.
-- Skip a phase only on purpose and say so; the next phase's skill checks that its inputs exist and will ask for them.
+- আপনি আসলে যে ধাপে আছেন সেখান থেকে শুরু করুন। spec আছে এমন ছোট পরিবর্তনে সরাসরি build-এ যান। নিশ্চিত না হলে যেকোনো ধাপের command চালান। সেটা `docs/` পড়ে যেখানে আছে সেখান থেকে ধরে।
+- প্রতিটা তথ্যের একটাই উৎস: requirement spec-এ, data dictionary-তে data, endpoint contract-এ, architecture `docs/design/`-এ, কারণ `docs/decisions/`-এ।
+- লক্ষণ নয়, root cause ঠিক করুন। ঠিক করা প্রতিটা bug-এর একটা test থাকবে।
+- Production-এ হাত পড়বে শুধু release ok ও rollback plan থাকলে। সন্দেহ হলে আগে rollback, debug staging-এ।
+- ধাপ বাদ দিলে ইচ্ছা করে বাদ দিন এবং বলে দিন। পরের ধাপের skill দেখে নেয় তার input আছে কিনা এবং না থাকলে চেয়ে নেয়।
