@@ -15,7 +15,7 @@ One Google Sheet per project is the single place for project management. Its tab
 |---|---|---|
 | `Overview` | Project, client, background, goal, summary, current status, links, last updated, AI context | this skill |
 | `Tech Stack` | Layer, technology, version, why, notes | this skill |
-| `Requirements` | ID, title, summary, source, priority, status, spec | `prd-to-requirements`, `requirement-to-spec`, `parallel-build` |
+| `Requirements` | ID (`REQ-001`...), title, summary, source, priority, status, spec, Seq (build order), Depends On | `prd-to-requirements`, `requirement-to-spec`, `parallel-build` |
 | `Code Review` | Review findings | `code-review` |
 | `Decisions` | Date, decision, reason, decided by, related spec | this skill, any skill on a decision the user makes |
 | `Risks` | Item, impact, owner, plan, status | this skill |

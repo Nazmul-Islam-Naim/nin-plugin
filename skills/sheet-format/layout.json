@@ -62,7 +62,9 @@
         {"name": "Source", "width": 160, "wrap": true},
         {"name": "Priority", "width": 90, "enum": ["High", "Medium", "Low"]},
         {"name": "Status", "width": 120, "enum": ["Extracted", "Confirmed", "Rejected", "Spec Written", "Built"]},
-        {"name": "Spec", "width": 120}
+        {"name": "Spec", "width": 120},
+        {"name": "Seq", "width": 60},
+        {"name": "Depends On", "width": 130}
       ]
     },
     {
