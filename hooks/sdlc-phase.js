@@ -17,7 +17,9 @@ process.stdin.on("end", () => {
       return [];
     }
   };
-  if (!fs.existsSync(root)) return; // not an nin-plugin project: stay silent
+  const docs = path.join(cwd, "docs");
+  const has = (...p) => fs.existsSync(path.join(docs, ...p));
+  if (!has("specs") && !has("analysis")) return; // not an nin-plugin project: stay silent
 
   const specs = list("specs");
   const status = (f) => {
@@ -30,8 +32,13 @@ process.stdin.on("end", () => {
 
   let phase, next;
   if (!specs.length) {
-    phase = "Requirement";
-    next = "requirement-to-spec বা prd-to-requirements দিয়ে spec লেখো";
+    phase = "Analysis";
+    next = has("analysis")
+      ? "requirement-to-spec বা prd-to-requirements দিয়ে spec লেখো"
+      : "/nin-plugin:feasibility দিয়ে feasibility study করো";
+  } else if (!built && !has("design", "architecture.md")) {
+    phase = "Design";
+    next = "/nin-plugin:system-design দিয়ে architecture ও ER design করো";
   } else if (built < specs.length) {
     phase = "Development";
     next = "/nin-plugin:build-spec দিয়ে বাকি spec build করো";

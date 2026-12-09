@@ -2,6 +2,10 @@
 
 Claude Code plugin that turns a requirement into a spec, and designs, builds and reviews frontend UI (React + Tailwind, Next.js) for any type of site. Replies come in Bangla script: skills and commands carry the rule, and a SessionStart hook (`hooks/hooks.json`) enforces it plugin-wide.
 
+## SDLC flow
+
+The plugin covers the full lifecycle: analysis and feasibility, system design, development, testing and QA, deployment, maintenance. See [sdlc/README.md](sdlc/README.md) for the diagram, the skill/command/agent/hook for each phase, and typical runs (new project, production bug, new feature).
+
 ## Install
 
 ```

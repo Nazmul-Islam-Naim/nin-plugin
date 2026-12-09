@@ -25,7 +25,7 @@ Agents: `frontend-builder`, `backend-builder`, `mobile-builder`.
    Directory: layer → path
    ধরে নিয়েছি: ২-৩টা ছোট পয়েন্ট
    ```
-3. **Contract first (the only sequential step).** Write `docs/specs/contracts/NNN-slug.md`: first line `version: 1`, then endpoints (a table: method, path, auth, request, response, status codes), error format, and a final `## Changelog` section (`v1: initial`). Reuse the spec's design section and `data-dictionary`. Skip only if the spec touches a single layer.
+3. **Contract first (the only sequential step).** Write `docs/specs/contracts/NNN-slug.md`: first line `version: 1`, then endpoints (a table: method, path, auth, request, response, status codes), error format, and a final `## Changelog` section (`v1: initial`). Reuse the spec's design section, `data-dictionary` and `docs/design/architecture.md` (from `system-design`) if present. Skip only if the spec touches a single layer.
 4. **Dispatch in parallel.** In ONE message, launch every needed agent with the Agent tool. Each prompt carries: spec path, contract path and current contract version, its layer root, the spec's Acceptance criteria, and "edit only inside your layer root; do not touch the contract — report deviations instead; finish with your Done checklist (review, tests, acceptance table, contract check)".
 5. **Reconcile and verify (do not trust summaries).**
    1. Read each agent's report: the Contract check table, the Acceptance table, `CONTRACT-CHANGE` and `BLOCKED` items.
