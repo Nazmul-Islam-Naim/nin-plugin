@@ -40,7 +40,7 @@ process.stdin.on("end", () => {
     next = "/nin-plugin:write-tests ও /nin-plugin:manual-test চালাও";
   } else {
     phase = "Deployment/Maintenance";
-    next = "release প্রস্তুতি বা bug/issue নিয়ে কাজ করো";
+    next = "/nin-plugin:release দিয়ে release করো; bug এলে /nin-plugin:triage";
   }
 
   const msg = `SDLC status: phase = ${phase}. Specs ${specs.length} (built ${built}), test plans ${plans}, test reports ${reports}. Suggested next step: ${next}. Mention this to the user in one short Bangla line at the start only if relevant.`;

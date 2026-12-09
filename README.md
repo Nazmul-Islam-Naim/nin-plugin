@@ -58,6 +58,14 @@ Write automated tests for a built spec (backend, frontend, mobile) with the `tes
 
 Hooks (`hooks/hooks.json`): `git commit` is blocked if the project's lint/test fails (skip once with `NIN_SKIP_PRECOMMIT=1`); writing or committing `.env`, keys and credentials is blocked (`.env.example` is allowed); a session in a project with `docs/specs` starts with its SDLC phase and next step.
 
+Deployment and maintenance. `/release` runs a go/no-go gate (tests, migrations, env vars, version, rollback plan), writes `docs/releases/vX.Y.Z.md` and deploys only after your ok (`deploy-and-rollback`, backend first, smoke check, rollback). `/ci-cd` writes GitHub Actions for your stack with an approval-gated deploy. For a bug in production: `/triage` reproduces it, rates S1-S4 and finds the root cause; `/hotfix` branches from the live tag, writes a failing test, makes the minimal fix and ships a patch; `/post-mortem` writes a blameless report (`docs/incidents/`) with follow-up actions; `/update-deps` audits and updates dependencies in small steps. Nothing is tagged, pushed or deployed without asking.
+
+```
+/nin-plugin:release 1.2.0
+/nin-plugin:triage checkout returns 500 for guests
+/nin-plugin:hotfix 42
+```
+
 `report-study` and `prd-to-requirements` read DOCX/PPTX/XLSX/HTML/PDF through the bundled MarkItDown MCP (converts to Markdown, fewer tokens). Needs Python 3.10+; if the MCP is not connected, the skill installs it (`python -m pip install markitdown-mcp "markitdown[all]"`) and asks you to reconnect from `/mcp`, reading with the Read tool meanwhile.
 
 For a stack of assigned GitHub issues, talk them through one at a time while background agents build each one in its own git worktree, review it and open a PR (`Closes #N`, no Claude attribution). Needs `gh` logged in; worktree cleanup after merge is manual:
