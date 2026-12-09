@@ -3,7 +3,7 @@ const { spawnSync } = require("child_process");
 const path = require("path");
 
 const SAFE = /^\.env\.(example|sample|template|dist)$/i;
-const SECRET = /^(\.env(\..+)?|id_rsa|id_ed25519|credentials\.json|service-account.*\.json|.+\.(pem|key|p12|pfx|keystore|jks))$/i;
+const SECRET = /^(\.env(\..+)?|\.nin-notify\.local\.json|id_rsa|id_ed25519|credentials\.json|service-account.*\.json|.+\.(pem|key|p12|pfx|keystore|jks))$/i;
 const isSecret = (f) => {
   const b = path.basename(String(f).replace(/[\\]/g, "/"));
   return !SAFE.test(b) && SECRET.test(b);

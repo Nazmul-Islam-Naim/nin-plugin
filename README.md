@@ -60,6 +60,8 @@ Write automated tests for a built spec (backend, frontend, mobile) with the `tes
 /nin-plugin:write-tests 003
 ```
 
+Notifications: `/nin-plugin:notify-setup` writes a per-project `.nin-notify.json` (Telegram, Discord, Slack; no secrets in it). Then a short summary is sent when a commit is made, when `build-spec` finishes a spec, and on release. Tokens and webhooks stay in environment variables or a gitignored `.nin-notify.local.json`. No config, nothing is sent.
+
 Hooks (`hooks/hooks.json`): `git commit` is blocked if the project's lint/test fails (skip once with `NIN_SKIP_PRECOMMIT=1`); writing or committing `.env`, keys and credentials is blocked (`.env.example` is allowed); a session in a project with `docs/specs` starts with its SDLC phase and next step.
 
 Deployment and maintenance. `/release` runs a go/no-go gate (tests, migrations, env vars, version, rollback plan), writes `docs/releases/vX.Y.Z.md` and deploys only after your ok (`deploy-and-rollback`, backend first, smoke check, rollback). `/ci-cd` writes GitHub Actions for your stack with an approval-gated deploy. For a bug in production: `/triage` reproduces it, rates S1-S4 and finds the root cause; `/hotfix` branches from the live tag, writes a failing test, makes the minimal fix and ships a patch; `/post-mortem` writes a blameless report (`docs/incidents/`) with follow-up actions; `/update-deps` audits and updates dependencies in small steps. Nothing is tagged, pushed or deployed without asking.

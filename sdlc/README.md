@@ -108,7 +108,20 @@ Output: `docs/issues/`, `docs/incidents/`।
 | SessionStart ভাষার নিয়ম | সব উত্তর বাংলা অক্ষরে |
 | PreToolUse `pre-commit-check` | lint/test fail করলে `git commit` আটকায় (একবার এড়াতে: `NIN_SKIP_PRECOMMIT=1`) |
 | PreToolUse `secret-guard` | `.env`, key ও credentials লেখা বা commit আটকায় (`.env.example` চলে) |
+| PostToolUse `notify` | `git commit` সফল হলে Telegram/Discord/Slack-এ summary পাঠায় (`.nin-notify.json` থাকলে) |
 | UserPromptSubmit `conversation-hook` | প্রশ্ন হলে `conversation` skill-এ পাঠায় |
+
+## Notification (Telegram / Discord / Slack)
+
+`/nin-plugin:notify-setup` একবার চালালে প্রজেক্টে `.nin-notify.json` তৈরি হয় (কোন channel, কোন event; কোনো secret থাকে না)। তারপর এই তিন ঘটনায় ছোট summary যায়:
+
+| Event | কখন | কে পাঠায় |
+|---|---|---|
+| `commit` | `git commit` সফল হলে | hook (নিজে নিজে) |
+| `feature_done` | `build-spec` একটা spec শেষ করলে | `parallel-build`-এর শেষ ধাপ |
+| `release` | deploy বা rollback হলে | `deploy-and-rollback`-এর শেষ ধাপ |
+
+Bot token ও webhook URL থাকে environment variable-এ, অথবা gitignored `.nin-notify.local.json`-এ। `secret-guard` ওই ফাইল commit হতে দেয় না। শুধু commit-এর subject, branch, author ও ফাইল সংখ্যা যায়; কোড বা diff যায় না। `.nin-notify.json` না থাকলে কিছুই যায় না।
 
 ## Subagent
 
